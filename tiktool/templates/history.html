@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Historique{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row-between">
+    <h1>Historique</h1>
+    <small class="meta">{{ total }} analyse(s)</small>
+  </div>
+  {% if entries %}
+    {% include "_history_list.html" with context %}
+    <div class="pager">
+      {% if page > 1 %}<a href="{{ url_for('history_page', page=page - 1) }}">← Plus récentes</a>{% endif %}
+      {% if has_next %}<a href="{{ url_for('history_page', page=page + 1) }}">Plus anciennes →</a>{% endif %}
+    </div>
+    <form method="post" action="{{ url_for('history_clear') }}" data-confirm="Vider tout l'historique ?">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="ghost danger">Vider l'historique</button>
+    </form>
+  {% else %}
+    <p class="hint">Aucune analyse pour l'instant. <a href="{{ url_for('index') }}">Lance ta première analyse</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

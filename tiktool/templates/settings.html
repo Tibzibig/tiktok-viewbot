@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Réglages{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Compte TikTok</h1>
+  {% if connected %}
+    <p>✅ Ton compte TikTok est connecté via l'API officielle.</p>
+    <form method="post" action="{{ url_for('auth_logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="ghost danger">Déconnecter</button>
+    </form>
+  {% else %}
+    <p>La connexion se fait sur le site officiel de TikTok. TikTool ne voit jamais ton mot de passe :
+      il reçoit seulement une autorisation de lecture que tu peux retirer à tout moment.</p>
+    <form method="post" action="{{ url_for('auth_login') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="primary" {{ 'disabled' if not configured }}>Connecter mon compte TikTok</button>
+    </form>
+    {% if not configured %}
+    <p class="hint">Renseigne d'abord ton application TikTok ci-dessous (voir GUIDE.md).</p>
+    {% endif %}
+  {% endif %}
+</section>
+
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h2>Application TikTok (developers.tiktok.com)</h2>
+
+  <label for="client_key">Client key</label>
+  <input id="client_key" name="client_key" autocomplete="off" value="{{ values.tiktok.client_key }}"
+         {{ 'disabled' if config.secret_from_env('client_key') }}>
+  {% if config.secret_from_env('client_key') %}<small class="hint">Fourni par la variable TIKTOOL_CLIENT_KEY.</small>{% endif %}
+
+  <label for="client_secret">Client secret</label>
+  <input id="client_secret" name="client_secret" type="password" autocomplete="new-password"
+         placeholder="{{ '•••••••• (enregistré, laisser vide pour garder)' if values.tiktok.client_secret else '' }}"
+         {{ 'disabled' if config.secret_from_env('client_secret') }}>
+  {% if config.secret_from_env('client_secret') %}<small class="hint">Fourni par la variable TIKTOOL_CLIENT_SECRET.</small>{% endif %}
+
+  <label for="redirect_uri">URL de redirection</label>
+  <input id="redirect_uri" name="redirect_uri" type="url" value="{{ values.tiktok.redirect_uri }}">
+  <small class="hint">Doit être identique à celle déclarée dans ton application TikTok.</small>
+
+  <h2>Interface et réseau</h2>
+  <div class="grid2">
+    <div><label for="theme">Thème</label>
+      <select id="theme" name="theme">
+        {% for t in themes %}<option value="{{ t }}" {{ 'selected' if values.theme == t }}>{{ {'auto': 'Automatique', 'light': 'Clair', 'dark': 'Sombre'}[t] }}</option>{% endfor %}
+      </select></div>
+    <div><label for="history_limit">Analyses gardées</label>
+      <input id="history_limit" name="history_limit" type="number" min="10" max="5000" value="{{ values.history_limit }}"></div>
+    <div><label for="request_timeout">Délai max. (s)</label>
+      <input id="request_timeout" name="request_timeout" type="number" min="1" max="120" value="{{ values.request_timeout }}"></div>
+    <div><label for="max_retries">Nouvelles tentatives</label>
+      <input id="max_retries" name="max_retries" type="number" min="0" max="5" value="{{ values.max_retries }}"></div>
+    <div><label for="host">Adresse d'écoute</label>
+      <input id="host" name="host" value="{{ values.host }}"></div>
+    <div><label for="port">Port</label>
+      <input id="port" name="port" type="number" min="1" max="65535" value="{{ values.port }}"></div>
+    <div><label for="log_level">Niveau du journal</label>
+      <select id="log_level" name="log_level">
+        {% for l in levels %}<option {{ 'selected' if values.log_level == l }}>{{ l }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <button type="submit" class="primary">Enregistrer</button>
+</form>
+{% endblock %}

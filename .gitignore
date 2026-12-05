@@ -1,0 +1,11 @@
+# Configuration locale (peut contenir le client_secret TikTok)
+config.json
+config.tmp
+# Données locales : historique, jetons OAuth, journaux, clé de session
+data/
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/

@@ -1,0 +1,18 @@
+<ul class="list">
+  {% for entry in (entries if entries is defined else recent) %}
+  <li>
+    <a href="{{ url_for('history_entry', entry_id=entry.id) }}">
+      {% set thumb = (entry.video or {}).get('thumbnail_url') or (entry.profile or {}).get('avatar_url') %}
+      {% if thumb %}<img class="thumb" src="{{ thumb }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      {% else %}<span class="thumb placeholder" aria-hidden="true">♪</span>{% endif %}
+      <span class="item-text">
+        <strong>{{ (entry.video or {}).get('title') or ('@' ~ entry.profile.username if entry.profile else (entry.inputs.video or entry.inputs.profile)) }}</strong>
+        <small>{{ entry.created_at | date }}
+          {% if entry.video and entry.video.stats %} · {{ entry.video.stats.views | num }} vues{% endif %}
+          {% if entry.errors %} · <span class="bad">{{ entry.errors | length }} erreur(s)</span>{% endif %}
+        </small>
+      </span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>

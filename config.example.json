@@ -1,0 +1,15 @@
+{
+  "host": "127.0.0.1",
+  "port": 8000,
+  "data_dir": "data",
+  "request_timeout": 10,
+  "max_retries": 2,
+  "history_limit": 200,
+  "theme": "auto",
+  "log_level": "INFO",
+  "tiktok": {
+    "client_key": "",
+    "client_secret": "",
+    "redirect_uri": "http://127.0.0.1:8000/auth/callback"
+  }
+}
