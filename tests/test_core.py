@@ -15,8 +15,8 @@ from tiktool.logging_setup import RedactSecrets
 from tiktool.providers.display_api import DisplayAPI, TokenStore
 from tiktool.service import NOT_CONNECTED_NOTE, Analyzer
 
-VIDEO = "https://www.tiktok.com/@nexora.officiel5/video/7312345678901234567"
-OEMBED = {"title": "Ma vidéo", "author_name": "Nexora", "author_url": "https://www.tiktok.com/@nexora.officiel5",
+VIDEO = "https://www.tiktok.com/@exemple.createur/video/7312345678901234567"
+OEMBED = {"title": "Ma vidéo", "author_name": "Exemple", "author_url": "https://www.tiktok.com/@exemple.createur",
           "thumbnail_url": "https://p16.tiktokcdn.com/x.jpg"}
 TOKEN_OK = {"access_token": "act.1", "refresh_token": "rft.1", "open_id": "oid123456",
             "scope": "user.info.basic,video.list", "expires_in": 86400, "refresh_expires_in": 31536000,
@@ -225,14 +225,14 @@ def test_analyze_public_only(tmp_path):
 def test_analyze_own_video_and_profile_with_stats(tmp_path):
     video = {"id": "7312345678901234567", "title": "Ma vidéo", "view_count": 15400, "like_count": 1200,
              "comment_count": 87, "share_count": 41, "cover_image_url": "https://p16.tiktokcdn.com/c.jpg"}
-    user = {"username": "nexora.officiel5", "display_name": "Nexora", "follower_count": 980,
+    user = {"username": "exemple.createur", "display_name": "Exemple", "follower_count": 980,
             "following_count": 12, "likes_count": 25000, "video_count": 34}
     analyzer, http = make_analyzer(tmp_path, {
         "https://www.tiktok.com/oembed": FakeResponse(200, OEMBED),
         "https://open.tiktokapis.com/v2/video/query/": FakeResponse(200, {"data": {"videos": [video]}, "error": API_OK}),
         "https://open.tiktokapis.com/v2/user/info/": FakeResponse(200, {"data": {"user": user}, "error": API_OK}),
     }, connect=True)
-    result = analyzer.analyze(VIDEO, "@Nexora.Officiel5")
+    result = analyzer.analyze(VIDEO, "@Exemple.Createur")
     assert result["video"]["stats"] == {"views": 15400, "likes": 1200, "comments": 87, "shares": 41}
     assert result["profile"]["stats"]["followers"] == 980
     assert result["errors"] == [] and result["notes"] == []
@@ -259,7 +259,7 @@ def test_analyze_network_failure_is_reported_not_raised(tmp_path):
         raise NetworkError("TikTok ne répond pas (délai dépassé).")
     analyzer, _ = make_analyzer(tmp_path, {"https://vm.tiktok.com/": boom,
                                            "https://www.tiktok.com/oembed": boom})
-    result = analyzer.analyze("https://vm.tiktok.com/ZGd4Dn6pW/", "nexora.officiel5")
+    result = analyzer.analyze("https://vm.tiktok.com/ZZexemple1/", "exemple.createur")
     assert result["errors"] == ["Vidéo : TikTok ne répond pas (délai dépassé)."]
-    assert result["profile"]["username"] == "nexora.officiel5"
+    assert result["profile"]["username"] == "exemple.createur"
     assert result["id"]  # l'analyse est quand même enregistrée

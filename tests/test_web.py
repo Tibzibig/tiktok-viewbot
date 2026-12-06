@@ -8,9 +8,9 @@ import pytest
 from tests.conftest import FakeHttp, FakeResponse
 from tiktool.web import create_app, fmt_num
 
-OEMBED = {"title": "Ma vidéo <script>", "author_name": "Nexora",
+OEMBED = {"title": "Ma vidéo <script>", "author_name": "Exemple",
           "thumbnail_url": "https://p16.tiktokcdn.com/x.jpg"}
-VIDEO = "https://www.tiktok.com/@nexora.officiel5/video/7312345678901234567"
+VIDEO = "https://www.tiktok.com/@exemple.createur/video/7312345678901234567"
 
 
 @pytest.fixture
