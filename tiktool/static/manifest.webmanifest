@@ -1,0 +1,13 @@
+{
+  "name": "TikTool",
+  "short_name": "TikTool",
+  "description": "Statistiques TikTok personnelles via les API officielles",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "lang": "fr",
+  "icons": [
+    { "src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

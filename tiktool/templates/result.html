@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Résultat{% endblock %}
+{% block content %}
+<p class="meta">Analyse n°{{ result.id }} · {{ result.created_at | date }}</p>
+
+{% for error in result.errors %}<div class="alert error">{{ error }}</div>{% endfor %}
+
+{% if result.video %}
+{% set v = result.video %}
+<section class="card">
+  <div class="media">
+    {% if v.thumbnail_url %}<img class="cover" src="{{ v.thumbnail_url }}" alt="Miniature de la vidéo" referrerpolicy="no-referrer">{% endif %}
+    <div>
+      <h1>{{ v.title or 'Vidéo TikTok' }}</h1>
+      <p class="meta">{{ v.author_name or ('@' ~ v.username if v.username else '') }}
+        {% if v.video_id %}· ID {{ v.video_id }}{% endif %}</p>
+      <a href="{{ v.url }}" target="_blank" rel="noopener noreferrer">Ouvrir sur TikTok ↗</a>
+    </div>
+  </div>
+  <div class="stats">
+    {% for key, label in VIDEO_METRICS %}
+    <div class="stat {{ 'empty' if not v.stats }}">
+      <span class="value" title="{{ v.stats[key] | full if v.stats else '' }}">{{ v.stats[key] | num if v.stats else '—' }}</span>
+      <span class="label">{{ label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% if v.stats_source %}<p class="source">Source : {{ v.stats_source }}</p>{% endif %}
+</section>
+{% endif %}
+
+{% if result.profile %}
+{% set p = result.profile %}
+<section class="card">
+  <div class="media">
+    {% if p.avatar_url %}<img class="avatar" src="{{ p.avatar_url }}" alt="" referrerpolicy="no-referrer">{% endif %}
+    <div>
+      <h2>{{ p.display_name or ('@' ~ p.username) }}</h2>
+      {% if p.display_name %}<p class="meta">@{{ p.username }}</p>{% endif %}
+      <a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">Voir le profil ↗</a>
+    </div>
+  </div>
+  <div class="stats">
+    {% for key, label in PROFILE_METRICS %}
+    <div class="stat {{ 'empty' if not p.stats }}">
+      <span class="value" title="{{ p.stats[key] | full if p.stats else '' }}">{{ p.stats[key] | num if p.stats else '—' }}</span>
+      <span class="label">{{ label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% if p.stats_source %}<p class="source">Source : {{ p.stats_source }}</p>{% endif %}
+</section>
+{% endif %}
+
+{% if result.notes %}
+<section class="card notes">
+  {% for note in result.notes %}<p>ℹ️ {{ note }}</p>{% endfor %}
+</section>
+{% endif %}
+
+<div class="actions">
+  <a class="button primary" href="{{ url_for('index', video=result.inputs.video, profile=result.inputs.profile) }}">Relancer</a>
+  <a class="button ghost" href="{{ url_for('history_entry_json', entry_id=result.id) }}">Export JSON</a>
+  <form method="post" action="{{ url_for('history_delete', entry_id=result.id) }}" data-confirm="Supprimer cette analyse ?">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="ghost danger">Supprimer</button>
+  </form>
+</div>
+{% endblock %}

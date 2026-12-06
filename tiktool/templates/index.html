@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Analyser{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Analyser une vidéo ou un profil</h1>
+  <form method="post" action="{{ url_for('analyze') }}" class="form" data-loading>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+    <label for="video">Lien de la vidéo TikTok</label>
+    <div class="input-row">
+      <input id="video" name="video" type="url" inputmode="url" autocomplete="off"
+             placeholder="https://vm.tiktok.com/… ou https://www.tiktok.com/@pseudo/video/…"
+             value="{{ form.video }}">
+      <button type="button" class="ghost" data-paste="video" hidden>Coller</button>
+    </div>
+
+    <label for="profile">Profil TikTok</label>
+    <div class="input-row">
+      <input id="profile" name="profile" type="text" autocomplete="off" autocapitalize="none"
+             spellcheck="false" placeholder="@pseudo" value="{{ form.profile }}">
+    </div>
+
+    <button type="submit" class="primary">
+      <span class="label">Analyser</span><span class="spinner" aria-hidden="true"></span>
+    </button>
+  </form>
+  {% if not connected %}
+  <p class="hint">Sans compte connecté, tu obtiens l'aperçu public (titre, auteur, miniature).
+    Pour les vues, likes, commentaires et partages de tes vidéos,
+    <a href="{{ url_for('settings') }}">connecte ton compte TikTok</a>.</p>
+  {% endif %}
+</section>
+
+{% if recent %}
+<section class="card">
+  <h2>Dernières analyses</h2>
+  {% include "_history_list.html" with context %}
+  <a class="more" href="{{ url_for('history_page') }}">Tout l'historique →</a>
+</section>
+{% endif %}
+{% endblock %}
